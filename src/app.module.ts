@@ -8,6 +8,8 @@ import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ApiKeysModule } from './api-keys/api-keys.module.js';
 import { LeadsModule } from './leads/leads.module.js';
+import { StagesModule } from './stages/stages.module.js';
+import { ComercialModule } from './comercial/comercial.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -27,6 +29,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     ApiKeysModule,
     LeadsModule,
+    StagesModule,
+    ComercialModule
   ],
   controllers: [AppController],
   providers: [AppService],
