@@ -11,13 +11,15 @@ import { UpdateComercialDto } from './dto/update-comercial.dto.js';
 export class ComercialService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAllByTenant(tenantId: number) {
+  async findAllByTenant(tenantId: number, soloActivos = false) {
     const orm = this.prisma.client.orm.public as any;
 
-    const comerciales = await orm.Comercial.where({
-      tenant_id: tenantId,
-    }).all();
+    const filter: Record<string, any> = { tenant_id: tenantId };
+    if (soloActivos) {
+      filter.activo = true;
+    }
 
+    const comerciales = await orm.Comercial.where(filter).all();
     return comerciales.sort((a: any, b: any) => a.id - b.id);
   }
 
@@ -27,14 +29,13 @@ export class ComercialService {
     producto?: string,
   ) {
     const orm = this.prisma.client.orm.public as any;
-    const existentes = await this.findAllByTenant(tenantId);
+    const activos = await this.findAllByTenant(tenantId, true);
 
     const prodNorm = producto?.trim().toLowerCase();
     const unidadNorm = unidadNegocio?.trim().toLowerCase();
 
-    // 1. Buscar coincidencia exacta (insensible a mayúsculas)
     if (prodNorm || unidadNorm) {
-      const match = existentes.find((item: any) => {
+      const match = activos.find((item: any) => {
         const itemProd = item.producto?.trim().toLowerCase();
         const itemUnidad = item.unidad_negocio?.trim().toLowerCase();
 
@@ -50,25 +51,21 @@ export class ComercialService {
       if (match) return match;
     }
 
-    // 2. Buscar un registro por defecto ("General" o "Sin clasificar")
-    const fallback = existentes.find(
+    const fallback = activos.find(
       (item: any) =>
         item.unidad_negocio?.trim().toLowerCase() === 'general' ||
         item.producto?.trim().toLowerCase() === 'sin clasificar',
     );
 
     if (fallback) return fallback;
+    if (activos.length > 0) return activos[0];
 
-    // 3. Si el tenant ya tiene registros pero ninguno es "General", usar el primero
-    if (existentes.length > 0) {
-      return existentes[0];
-    }
-
-    // 4. Si el tenant aún no tiene ningún comercial creado, crear el fallback para no perder el lead
     return orm.Comercial.create({
       tenant_id: tenantId,
       unidad_negocio: 'General',
       producto: 'Sin clasificar',
+      precio: 0,
+      activo: true,
     });
   }
 
@@ -85,6 +82,8 @@ export class ComercialService {
       tenant_id: tenantId,
       unidad_negocio: dto.unidad_negocio?.trim() || null,
       producto: dto.producto?.trim() || null,
+      precio: dto.precio ?? 0,
+      activo: dto.activo ?? true,
     });
   }
 
@@ -108,6 +107,12 @@ export class ComercialService {
     }
     if (dto.producto !== undefined) {
       dataToUpdate.producto = dto.producto.trim() || null;
+    }
+    if (dto.precio !== undefined) {
+      dataToUpdate.precio = dto.precio;
+    }
+    if (dto.activo !== undefined) {
+      dataToUpdate.activo = dto.activo;
     }
 
     await orm.Comercial.where({ id }).update(dataToUpdate);
@@ -137,7 +142,7 @@ export class ComercialService {
 
     if (gestionesAsociadas?.length) {
       throw new BadRequestException(
-        'No se puede eliminar este registro comercial porque tiene gestiones asociadas.',
+        'No se puede eliminar este producto porque tiene gestiones asociadas; desactívalo con activo = false.',
       );
     }
 

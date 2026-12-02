@@ -4,24 +4,29 @@ import { AppModule, ObserveInstrument } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
-  });
+  const app = await NestFactory.create(AppModule);
 
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, // Elimina silenciosamente propiedades que no estén en el DTO (seguridad extra)
-      forbidNonWhitelisted: true, // Lanza un error HTTP 400 si intentan inyectar campos no permitidos
-      transform: true, // Convierte los tipos automáticamente (ej. strings a números si el DTO lo requiere)
+      whitelist: true,
+      transform: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
 
-  app.enableCors();
+  const allowedOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
+    : true; // En Railway agrega CORS_ORIGINS=https://tu-frontend.up.railway.app,https://paintrush.pe
 
-  await app.listen(process.env.PORT ?? 3000);
+  app.enableCors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key'],
+  });
 
-
-
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
 }
-await bootstrap();
+bootstrap();

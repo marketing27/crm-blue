@@ -173,10 +173,24 @@
           },
           "Comercial": {
             "fields": {
+              "activo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "precio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
                   "kind": "scalar"
                 }
               },
@@ -237,8 +251,14 @@
             },
             "storage": {
               "fields": {
+                "activo": {
+                  "column": "activo"
+                },
                 "id": {
                   "column": "id"
+                },
+                "precio": {
+                  "column": "precio"
                 },
                 "producto": {
                   "column": "producto"
@@ -470,9 +490,8 @@
               }
             },
             "relations": {
-              "lead": {
-                "cardinality": "1:1",
-                "nullable": true,
+              "leads": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
@@ -796,20 +815,6 @@
                   "kind": "scalar"
                 }
               },
-              "dias_sin_relacionamiento": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "fecha_creacion": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
               "fecha_primer_contacto": {
                 "nullable": true,
                 "type": {
@@ -866,21 +871,7 @@
                   "kind": "scalar"
                 }
               },
-              "tiempo_maduracion_dias": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "tiempo_primer_contacto_min": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "tiempo_transicion_fase_dias": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -958,12 +949,6 @@
                 "contador_whatsapp": {
                   "column": "contador_whatsapp"
                 },
-                "dias_sin_relacionamiento": {
-                  "column": "dias_sin_relacionamiento"
-                },
-                "fecha_creacion": {
-                  "column": "fecha_creacion"
-                },
                 "fecha_primer_contacto": {
                   "column": "fecha_primer_contacto"
                 },
@@ -988,14 +973,8 @@
                 "tenant_id": {
                   "column": "tenant_id"
                 },
-                "tiempo_maduracion_dias": {
-                  "column": "tiempo_maduracion_dias"
-                },
                 "tiempo_primer_contacto_min": {
                   "column": "tiempo_primer_contacto_min"
-                },
-                "tiempo_transicion_fase_dias": {
-                  "column": "tiempo_transicion_fase_dias"
                 }
               },
               "namespaceId": "public",
@@ -1048,9 +1027,8 @@
               }
             },
             "relations": {
-              "lead": {
-                "cardinality": "1:1",
-                "nullable": true,
+              "leads": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
@@ -1129,9 +1107,8 @@
               }
             },
             "relations": {
-              "lead": {
-                "cardinality": "1:1",
-                "nullable": true,
+              "leads": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
@@ -1794,9 +1771,8 @@
               }
             },
             "relations": {
-              "lead": {
-                "cardinality": "1:1",
-                "nullable": true,
+              "leads": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
@@ -1983,8 +1959,15 @@
                   "kind": "scalar"
                 }
               },
+              "permisos": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
               "tenant_id": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -1994,7 +1977,7 @@
             "relations": {
               "tenant": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "tenant_id"
@@ -2031,6 +2014,9 @@
                 },
                 "nombre_rol": {
                   "column": "nombre_rol"
+                },
+                "permisos": {
+                  "column": "permisos"
                 },
                 "tenant_id": {
                   "column": "tenant_id"
@@ -2074,6 +2060,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2134,6 +2127,9 @@
                 },
                 "tenant_id": {
                   "column": "tenant_id"
+                },
+                "tipo": {
+                  "column": "tipo"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -2414,6 +2410,13 @@
                   "kind": "scalar"
                 }
               },
+              "recibe_leads": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "role_id": {
                 "nullable": false,
                 "type": {
@@ -2439,6 +2442,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "ultima_asignacion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2580,6 +2590,9 @@
                 "password": {
                   "column": "password"
                 },
+                "recibe_leads": {
+                  "column": "recibe_leads"
+                },
                 "role_id": {
                   "column": "role_id"
                 },
@@ -2591,6 +2604,9 @@
                 },
                 "tenant_id": {
                   "column": "tenant_id"
+                },
+                "ultima_asignacion": {
+                  "column": "ultima_asignacion"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -2606,6 +2622,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "descuento": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
                   "kind": "scalar"
                 }
               },
@@ -2645,6 +2675,13 @@
                 }
               },
               "monto_final": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "precio_unitario": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric@1",
@@ -2720,6 +2757,12 @@
                 "cantidad_personas_final": {
                   "column": "cantidad_personas_final"
                 },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "descuento": {
+                  "column": "descuento"
+                },
                 "estado_venta": {
                   "column": "estado_venta"
                 },
@@ -2737,6 +2780,9 @@
                 },
                 "monto_final": {
                   "column": "monto_final"
+                },
+                "precio_unitario": {
+                  "column": "precio_unitario"
                 },
                 "saldo_pendiente": {
                   "column": "saldo_pendiente"
@@ -2841,6 +2887,15 @@
                   "name": "api_keys_tenant_id_idx_41c0d441",
                   "prefix": "api_keys_tenant_id_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant_id",
+                    "status"
+                  ],
+                  "name": "api_keys_tenant_id_status_idx_788669e7",
+                  "prefix": "api_keys_tenant_id_status_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -2852,12 +2907,30 @@
             },
             "comercial": {
               "columns": {
+                "activo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "default": {
                     "expression": "autoincrement()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "precio": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
                   },
                   "nullable": false
                 },
@@ -2899,6 +2972,15 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "tenant_id",
+                    "activo"
+                  ],
+                  "name": "comercial_tenant_id_activo_idx_d13aa0ea",
+                  "prefix": "comercial_tenant_id_activo_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "tenant_id"
@@ -3078,7 +3160,24 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "celular_1"
+                  ],
+                  "name": "contacto_celular_1_idx_d24b4b43",
+                  "prefix": "contacto_celular_1_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "correo_1"
+                  ],
+                  "name": "contacto_correo_1_idx_33f57660",
+                  "prefix": "contacto_correo_1_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -3105,6 +3204,10 @@
                 "estado": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ABIERTO"
+                  },
                   "nullable": false
                 },
                 "id": {
@@ -3279,6 +3382,25 @@
                 },
                 {
                   "columns": [
+                    "tenant_id",
+                    "stage_id"
+                  ],
+                  "name": "gestion_tenant_id_stage_id_idx_2527bff0",
+                  "prefix": "gestion_tenant_id_stage_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant_id",
+                    "user_id",
+                    "estado"
+                  ],
+                  "name": "gestion_tenant_id_user_id_estado_idx_654dec3d",
+                  "prefix": "gestion_tenant_id_user_id_estado_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "user_id"
                   ],
                   "name": "gestion_user_id_idx_6c952402",
@@ -3349,20 +3471,6 @@
                   },
                   "nullable": false
                 },
-                "dias_sin_relacionamiento": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
-                },
-                "fecha_creacion": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
                 "fecha_primer_contacto": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
@@ -3407,17 +3515,7 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
-                "tiempo_maduracion_dias": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
-                },
                 "tiempo_primer_contacto_min": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
-                },
-                "tiempo_transicion_fase_dias": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
@@ -3741,6 +3839,15 @@
                 },
                 {
                   "columns": [
+                    "tenant_id",
+                    "lead_id"
+                  ],
+                  "name": "interacciones_tenant_id_lead_id_idx_8114fc5f",
+                  "prefix": "interacciones_tenant_id_lead_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "user_id"
                   ],
                   "name": "interacciones_user_id_idx_6c952402",
@@ -3887,9 +3994,7 @@
                 },
                 {
                   "index": {
-                    "unique": [
-                      "contacto_id"
-                    ]
+                    "name": "lead_contacto_id_idx_db8a730f"
                   },
                   "source": {
                     "columns": [
@@ -3908,9 +4013,7 @@
                 },
                 {
                   "index": {
-                    "unique": [
-                      "academica_id"
-                    ]
+                    "name": "lead_academica_id_idx_4f11a546"
                   },
                   "source": {
                     "columns": [
@@ -3929,9 +4032,7 @@
                 },
                 {
                   "index": {
-                    "unique": [
-                      "laboral_id"
-                    ]
+                    "name": "lead_laboral_id_idx_e25d55ad"
                   },
                   "source": {
                     "columns": [
@@ -3950,9 +4051,7 @@
                 },
                 {
                   "index": {
-                    "unique": [
-                      "marketing_id"
-                    ]
+                    "name": "lead_marketing_id_idx_b74f70f8"
                   },
                   "source": {
                     "columns": [
@@ -3973,6 +4072,47 @@
               "indexes": [
                 {
                   "columns": [
+                    "academica_id"
+                  ],
+                  "name": "lead_academica_id_idx_4f11a546",
+                  "prefix": "lead_academica_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "contacto_id"
+                  ],
+                  "name": "lead_contacto_id_idx_db8a730f",
+                  "prefix": "lead_contacto_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "laboral_id"
+                  ],
+                  "name": "lead_laboral_id_idx_e25d55ad",
+                  "prefix": "lead_laboral_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "marketing_id"
+                  ],
+                  "name": "lead_marketing_id_idx_b74f70f8",
+                  "prefix": "lead_marketing_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant_id",
+                    "createdAt"
+                  ],
+                  "name": "lead_tenant_id_createdAt_idx_3080a6cb",
+                  "prefix": "lead_tenant_id_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "tenant_id"
                   ],
                   "name": "lead_tenant_id_idx_41c0d441",
@@ -3985,28 +4125,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "contacto_id"
-                  ]
-                },
-                {
-                  "columns": [
-                    "academica_id"
-                  ]
-                },
-                {
-                  "columns": [
-                    "laboral_id"
-                  ]
-                },
-                {
-                  "columns": [
-                    "marketing_id"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "marketing": {
               "columns": {
@@ -4101,7 +4220,16 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "utm_campaign"
+                  ],
+                  "name": "marketing_utm_campaign_idx_086e1d09",
+                  "prefix": "marketing_utm_campaign_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -4209,10 +4337,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "permisos": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
                 "tenant_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
-                  "nullable": false
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -4288,6 +4421,15 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PROCESO"
+                  },
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
@@ -4322,6 +4464,15 @@
                   ],
                   "name": "stages_tenant_id_idx_41c0d441",
                   "prefix": "stages_tenant_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant_id",
+                    "orden"
+                  ],
+                  "name": "stages_tenant_id_orden_idx_5947a3ec",
+                  "prefix": "stages_tenant_id_orden_idx",
                   "unique": false
                 }
               ],
@@ -4446,6 +4597,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "recibe_leads": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "role_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4469,6 +4629,11 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "ultima_asignacion": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -4559,6 +4724,16 @@
                   "name": "user_tenant_id_idx_41c0d441",
                   "prefix": "user_tenant_id_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant_id",
+                    "status",
+                    "recibe_leads"
+                  ],
+                  "name": "user_tenant_id_status_recibe_leads_idx_2c63aa8e",
+                  "prefix": "user_tenant_id_status_recibe_leads_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -4579,11 +4754,37 @@
                 "cantidad_personas_final": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "descuento": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
                   "nullable": false
                 },
                 "estado_venta": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDIENTE"
+                  },
                   "nullable": false
                 },
                 "fecha_fin": {
@@ -4613,6 +4814,15 @@
                 "monto_final": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "precio_unitario": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
                   "nullable": false
                 },
                 "saldo_pendiente": {
@@ -4678,6 +4888,15 @@
                 {
                   "columns": [
                     "tenant_id",
+                    "createdAt"
+                  ],
+                  "name": "ventas_tenant_id_createdAt_idx_3080a6cb",
+                  "prefix": "ventas_tenant_id_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant_id",
                     "fecha_inicio"
                   ],
                   "name": "ventas_tenant_id_fecha_inicio_idx_e1607c89",
@@ -4706,7 +4925,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c4be9f6bbe906fe543f4661e323d96f6b23052e52c4cd7c9dc0ce15379f0f3fc"
+    "storageHash": "11de6f508ba5a20324c3d79641b0c12a3c8a297fc9e3429f9c0e5fdeee58e6a0"
   },
   "execution": {
     "executionHash": "b6d99e0721a55dfe147f6bc3a5edfe77eefd1ae42422c475848bed44600b91a2",

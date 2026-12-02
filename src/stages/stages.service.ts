@@ -23,7 +23,8 @@ export class StagesService {
 
   async getInitialStage(tenantId: number) {
     const stages = await this.findAllByTenant(tenantId);
-    return stages?.[0] || null;
+    const inicial = stages.find((s: any) => s.tipo === 'INICIAL');
+    return inicial || stages?.[0] || null;
   }
 
   async create(tenantId: number, dto: CreateStageDto) {
@@ -32,6 +33,7 @@ export class StagesService {
     return orm.Stage.create({
       tenant_id: tenantId,
       nombre_fase: dto.nombre_fase.trim(),
+      tipo: dto.tipo ?? 'PROCESO',
       orden: dto.orden,
     });
   }
@@ -51,6 +53,9 @@ export class StagesService {
     const dataToUpdate: Record<string, any> = {};
     if (dto.nombre_fase !== undefined) {
       dataToUpdate.nombre_fase = dto.nombre_fase.trim();
+    }
+    if (dto.tipo !== undefined) {
+      dataToUpdate.tipo = dto.tipo;
     }
     if (dto.orden !== undefined) {
       dataToUpdate.orden = dto.orden;

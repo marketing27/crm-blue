@@ -1,217 +1,232 @@
-import { IsString, IsNotEmpty, IsOptional, IsEmail, IsBoolean, IsObject, IsArray, ValidateNested, Matches } from 'class-validator';
-
-export class CompanionDto {
-  @IsString()
-  @IsNotEmpty()
-  nombre: string;
-
-  @IsString()
-  @IsNotEmpty()
-  apellido: string;
-
-  @IsString()
-  @IsNotEmpty()
-  parentesco_relacion: string;
-
-  @IsString()
-  @IsOptional()
-  tipo_documento?: string;
-
-  @IsString()
-  @IsOptional()
-  numero_documento?: string;
-
-  @IsString()
-  @IsOptional()
-  celular?: string;
-
-  @IsEmail()
-  @IsOptional()
-  correo?: string;
-
-  @IsObject()
-  @IsOptional()
-  datos_adicionales?: Record<string, any>;
-}
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
+import { CreateCompanionDto } from './companion.dto.js';
 
 export class CreateLeadDto {
-  // @IsString()
-  // @IsNotEmpty()
-  // primer_nombre: string;
-
-  // @IsString()
-  // @IsNotEmpty()
-  // apellido_paterno: string;
-
-  // @IsString()
-  // @IsNotEmpty()
-  // tipo_documento: string;
-
-  // @IsString()
-  // @IsNotEmpty()
-  // numero_documento: string;
-
-  // @IsString()
-  // @IsOptional()
-  // segundo_nombre?: string;
-
-  // @IsString()
-  // @IsOptional()
-  // apellido_materno?: string;
-
-  // @IsBoolean()
-  // @IsOptional()
-  // cliente_potencial?: boolean;
-
-  // @IsEmail()
-  // @IsOptional()
-  // correo_1?: string;
-
-  // @IsString()
-  // @IsOptional()
-  // celular_1?: string;
-
-  // @IsString()
-  // @IsOptional()
-  // utm_campaign?: string;
-
-  // @IsString()
-  // @IsOptional()
-  // fuente?: string;
-
-  // @IsObject()
-  // @IsOptional()
-  // datos_adicionales?: Record<string, any>;
-
-  // @IsArray()
-  // @ValidateNested({ each: true })
-  // @IsOptional()
-  // companions?: CompanionDto[];
-
-  // ==========================================
-  // 1. DATOS PRINCIPALES DEL LEAD
-  // ==========================================
+  // Datos personales del Lead
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'El primer nombre es obligatorio' })
   primer_nombre: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   segundo_nombre?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   apellido_paterno?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   apellido_materno?: string;
 
-  @IsString()
   @IsOptional()
-  tipo_documento?: string;
-
-  @IsString()
-  @IsOptional()
-  numero_documento?: string;
-
   @IsBoolean()
-  @IsOptional()
   cliente_potencial?: boolean;
 
-  // ==========================================
-  // 2. DATOS DE CONTACTO (TABLA RELACIONAL)
-  // ==========================================
-  @IsEmail()
   @IsOptional()
-  correo_1?: string;
-
   @IsString()
-  @IsOptional()
-  @Matches(/^9\d{8}$/, { message: 'El celular debe tener 9 dígitos y comenzar con 9' })
-  celular_1?: string;
+  tipo_documento?: string;
 
-  // ==========================================
-  // 3. DATOS FLEXIBLES (JSONB)
-  // ==========================================
-  @IsObject()
   @IsOptional()
+  @IsString()
+  numero_documento?: string;
+
+  @IsOptional()
+  @IsString()
+  genero?: string;
+
+  @IsOptional()
+  @IsDateString()
+  fecha_nacimiento?: string;
+
+  @IsOptional()
+  @IsInt()
+  edad?: number;
+
+  @IsOptional()
+  @IsString()
+  estado_civil?: string;
+
+  @IsOptional()
+  @IsObject()
   datos_adicionales?: Record<string, any>;
 
-  // ==========================================
-  // 4. DATOS DE MARKETING Y UTMS
-  // ==========================================
-  @IsString()
+  // Datos comerciales para enrutar Gestión automáticamente
   @IsOptional()
+  @IsString()
+  unidad_negocio?: string;
+
+  @IsOptional()
+  @IsString()
+  producto?: string;
+
+  @IsOptional()
+  @IsString()
+  nivel_interes?: string;
+
+  // Contacto
+  @IsOptional()
+  @IsString()
+  celular_1?: string;
+
+  @IsOptional()
+  @IsString()
+  celular_2?: string;
+
+  @IsOptional()
+  @IsString()
+  correo_1?: string;
+
+  @IsOptional()
+  @IsString()
+  correo_2?: string;
+
+  @IsOptional()
+  @IsString()
+  zona?: string;
+
+  @IsOptional()
+  @IsString()
+  distrito?: string;
+
+  @IsOptional()
+  @IsString()
+  provincia?: string;
+
+  @IsOptional()
+  @IsString()
+  departamento?: string;
+
+  @IsOptional()
+  @IsString()
+  pais?: string;
+
+  @IsOptional()
+  @IsString()
+  direccion?: string;
+
+  @IsOptional()
+  @IsString()
+  horario_preferido_contacto?: string;
+
+  // Información Académica (opcional desde formulario)
+  @IsOptional()
+  @IsString()
+  nivel_estudios?: string;
+
+  @IsOptional()
+  @IsString()
+  institucion_educativa?: string;
+
+  @IsOptional()
+  @IsString()
+  grado_estudio_actual?: string;
+
+  @IsOptional()
+  @IsString()
+  ano_egreso?: string;
+
+  @IsOptional()
+  @IsString()
+  carrera_especialidad?: string;
+
+  // Información Laboral (opcional desde formulario)
+  @IsOptional()
+  @IsString()
+  lugar_trabajo?: string;
+
+  @IsOptional()
+  @IsString()
+  cargo?: string;
+
+  @IsOptional()
+  @IsString()
+  profesion?: string;
+
+  @IsOptional()
+  @IsString()
+  sector_economico?: string;
+
+  // Marketing y UTMs
+  @IsOptional()
+  @IsString()
   campaign_origin?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   fuente?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_campaign?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_medium?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_source?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_content?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_term?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_id?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   url_referencia?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   fuente_heredada?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_campaign_heredada?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_id_heredada?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_term_heredada?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_content_heredada?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_source_heredada?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   utm_medium_heredada?: string;
 
-  // ==========================================
-  // 5. ACOMPAÑANTES (TABLA RELACIONAL EN CASCADA)
-  // ==========================================
-  @IsArray()
+  // Acompañantes
   @IsOptional()
+  @IsArray()
   @ValidateNested({ each: true })
-  companions?: CompanionDto[];
-
+  @Type(() => CreateCompanionDto)
+  companions?: CreateCompanionDto[];
 }
-

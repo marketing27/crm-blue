@@ -1,25 +1,24 @@
 // use prisma-8
 
 model Tenant {
-  id                   Int       @id @default(autoincrement())
+  id                   Int      @id @default(autoincrement())
   nombre               String
-  dominio              String?   @unique
+  dominio              String?  @unique
   configuracion        Json?
-  limite_leads_mensual Int       @default(10000)
-  permitir_excedentes  Boolean   @default(false)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @onCreate(now()) @onUpdate(now())
+  limite_leads_mensual Int      @default(10000)
+  permitir_excedentes  Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @onCreate(now()) @onUpdate(now())
 
-  // Relaciones
-  usuarios             User[]
-  apiKeys              ApiKey[]
-  leads                Lead[]
-  gestiones            Gestion[]
-  ventas               Venta[]
-  roles                Role[]
-  stages               Stage[]
-  comerciales          Comercial[]
-  indicadores_gestion  IndicadoresGestion[]
+  usuarios            User[]
+  apiKeys             ApiKey[]
+  leads               Lead[]
+  gestiones           Gestion[]
+  ventas              Venta[]
+  roles               Role[]
+  stages              Stage[]
+  comerciales         Comercial[]
+  indicadores_gestion IndicadoresGestion[]
 
   @@map("tenant")
 }
@@ -30,137 +29,147 @@ model ApiKey {
   key_hash    String
   prefix      VarChar(8)
   status      Boolean  @default(true)
-  allowed_ips String[] // Array de IPs permitidas
+  allowed_ips String[]
   tenant      Tenant   @relation(fields: [tenant_id], references: [id])
 
+  @@index([tenant_id, status])
   @@map("api_keys")
 }
 
-model User {
-  id            Int      @id @default(autoincrement())
-  nombres       String
-  apellidos     String
-  correo        String   @unique
-  password      String
-  role_id       Int
-  status        Boolean  @default(true)
-  tenant_id     Int
-  supervisor_id Int?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @onCreate(now()) @onUpdate(now())
-
-  tenant        Tenant   @relation(fields: [tenant_id], references: [id])
-  rol           Role     @relation(fields: [role_id], references: [id])
-  supervisor    User?    @relation("UserToSupervisor", fields: [supervisor_id], references: [id])
-  subordinados  User[]   @relation("UserToSupervisor")
-  interacciones Interaccion[]
-  gestiones     Gestion[]
-  indicadores_gestion  IndicadoresGestion[]
-
-  @@map("user")
-}
-
 model Role {
-  id         Int      @id @default(autoincrement())
-  nombre_rol String
-  tenant_id  Int
-  tenant     Tenant   @relation(fields: [tenant_id], references: [id])
+  id         Int     @id @default(autoincrement())
+  nombre_rol String  // superadmin, admin_agency, admin, supervisor, asesor
+  permisos   Json?   // Ej: { "rotar_leads": true, "ver_equipo": true }
+  tenant_id  Int?    // Null para roles globales como superadmin
+  tenant     Tenant? @relation(fields: [tenant_id], references: [id])
   usuarios   User[]
 
   @@map("roles")
 }
 
+model User {
+  id                Int       @id @default(autoincrement())
+  nombres           String
+  apellidos         String
+  correo            String    @unique
+  password          String
+  role_id           Int
+  status            Boolean   @default(true)
+  recibe_leads      Boolean   @default(false) // Habilita al asesor en la ruleta de asignación
+  ultima_asignacion DateTime? // Ordena la rotación round-robin
+  tenant_id         Int
+  supervisor_id     Int?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @onCreate(now()) @onUpdate(now())
+
+  tenant              Tenant               @relation(fields: [tenant_id], references: [id])
+  rol                 Role                 @relation(fields: [role_id], references: [id])
+  supervisor          User?                @relation("UserToSupervisor", fields: [supervisor_id], references: [id])
+  subordinados        User[]               @relation("UserToSupervisor")
+  interacciones       Interaccion[]
+  gestiones           Gestion[]
+  indicadores_gestion IndicadoresGestion[]
+
+  @@index([tenant_id, status, recibe_leads])
+  @@map("user")
+}
+
 model Lead {
-  id                 Int       @id @default(autoincrement())
-  tenant_id          Int
-  primer_nombre      String
-  segundo_nombre     String?
-  apellido_paterno   String?
-  apellido_materno   String?
-  cliente_potencial  Boolean   @default(true)
-  tipo_documento     String?
-  numero_documento   String?
-  genero             String?
-  fecha_nacimiento   DateTime?
-  edad               Int?
-  estado_civil       String?
-  contacto_id        Int?      @unique
-  academica_id       Int?      @unique
-  laboral_id         Int?      @unique
-  marketing_id       Int?      @unique
+  id                Int       @id @default(autoincrement())
+  tenant_id         Int
+  primer_nombre     String
+  segundo_nombre    String?
+  apellido_paterno  String?
+  apellido_materno  String?
+  cliente_potencial Boolean   @default(true)
+  tipo_documento    String?
+  numero_documento  String?
+  genero            String?
+  fecha_nacimiento  DateTime?
+  edad              Int?
+  estado_civil      String?
+  contacto_id       Int?
+  academica_id      Int?
+  laboral_id        Int?
+  marketing_id      Int?
+  datos_adicionales Json?
+  createdAt         DateTime  @default(now())
 
-  tenant             Tenant    @relation(fields: [tenant_id], references: [id])
-  gestiones          Gestion[]
-  interacciones      Interaccion[]
-  companions         Companion[]
+  tenant              Tenant                @relation(fields: [tenant_id], references: [id])
+  gestiones           Gestion[]
+  interacciones       Interaccion[]
+  companions          Companion[]
+  contacto_rel        Contacto?             @relation(fields: [contacto_id], references: [id])
+  academica_rel       InformacionAcademica? @relation(fields: [academica_id], references: [id])
+  laboral_rel         InformacionLaboral?   @relation(fields: [laboral_id], references: [id])
+  marketing_rel       Marketing?            @relation(fields: [marketing_id], references: [id])
+  indicadores_gestion IndicadoresGestion?
 
-  contacto_rel         Contacto?             @relation(fields: [contacto_id], references: [id])
-  academica_rel        InformacionAcademica? @relation(fields: [academica_id], references: [id])
-  laboral_rel          InformacionLaboral?   @relation(fields: [laboral_id], references: [id])
-  marketing_rel        Marketing?            @relation(fields: [marketing_id], references: [id])
-  indicadores_gestion  IndicadoresGestion?
-
-  datos_adicionales  Json?     
-
-  createdAt          DateTime  @default(now())
-
+  @@index([tenant_id, createdAt])
+  @@index([contacto_id])
   @@map("lead")
 }
 
 model Gestion {
-  id             Int       @id @default(autoincrement())
-  tenant_id      Int
-  lead_id        Int
-  user_id        Int       // El propietario/asesor
-  comercial_id   Int
-  stage_id       Int
-  estado         String
-  nivel_interes  String?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+  id            Int      @id @default(autoincrement())
+  tenant_id     Int
+  lead_id       Int
+  user_id       Int
+  comercial_id  Int
+  stage_id      Int
+  estado        String   @default("ABIERTO") // ABIERTO, GANADO, PERDIDO
+  nivel_interes String?  // ALTA, MEDIA, BAJA
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @onCreate(now()) @onUpdate(now())
 
-  tenant         Tenant    @relation(fields: [tenant_id], references: [id])
-  lead           Lead      @relation(fields: [lead_id], references: [id])
-  propietario    User      @relation(fields: [user_id], references: [id])
-  stage          Stage     @relation(fields: [stage_id], references: [id])
-  ventas         Venta[]
-  interacciones  Interaccion[]
+  tenant        Tenant        @relation(fields: [tenant_id], references: [id])
+  lead          Lead          @relation(fields: [lead_id], references: [id])
+  propietario   User          @relation(fields: [user_id], references: [id])
+  stage         Stage         @relation(fields: [stage_id], references: [id])
+  comercial     Comercial     @relation(fields: [comercial_id], references: [id])
+  ventas        Venta[]
+  interacciones Interaccion[]
 
-  comercial            Comercial @relation(fields: [comercial_id], references: [id])
-
+  @@index([tenant_id, user_id, estado])
+  @@index([tenant_id, stage_id])
   @@map("gestion")
 }
 
 model Venta {
-  id                      Int      @id @default(autoincrement())
+  id                      Int       @id @default(autoincrement())
   tenant_id               Int
   gestion_id              Int
+  precio_unitario         Decimal   @default(0)
+  descuento               Decimal   @default(0)
   monto_final             Decimal
   saldo_pendiente         Decimal
-  cantidad_personas_final Int
-  estado_venta            String
-  fecha_inicio            DateTime? // Para el calendario de servicios
-  fecha_fin               DateTime? // Para el calendario de servicios
+  cantidad_personas_final Int       @default(1)
+  estado_venta            String    @default("PENDIENTE") // PENDIENTE, PARCIAL, PAGADO, ANULADO
+  fecha_inicio            DateTime?
+  fecha_fin               DateTime?
+  createdAt               DateTime  @default(now())
 
-  tenant                  Tenant   @relation(fields: [tenant_id], references: [id])
-  gestion                 Gestion  @relation(fields: [gestion_id], references: [id])
-  pagos                   Pago[]
+  tenant  Tenant  @relation(fields: [tenant_id], references: [id])
+  gestion Gestion @relation(fields: [gestion_id], references: [id])
+  pagos   Pago[]
 
-  @@index([tenant_id, fecha_inicio]) // Índice crítico para el rendimiento del calendario
+  @@index([tenant_id, fecha_inicio])
+  @@index([tenant_id, createdAt])
   @@map("ventas")
 }
 
 model Pago {
-  id               Int      @id @default(autoincrement())
-  venta_id         Int
-  monto_pagado     Decimal
-  concepto         String
-  metodo_pago      String
-  fecha_pago       DateTime @default(now())
-  comprobante_url  String?
+  id              Int      @id @default(autoincrement())
+  venta_id        Int
+  monto_pagado    Decimal
+  concepto        String
+  metodo_pago     String
+  fecha_pago      DateTime @default(now())
+  comprobante_url String?
 
-  venta            Venta    @relation(fields: [venta_id], references: [id])
+  venta Venta @relation(fields: [venta_id], references: [id])
 
+  @@index([venta_id])
   @@map("pago")
 }
 
@@ -170,30 +179,33 @@ model Interaccion {
   lead_id           Int
   user_id           Int
   gestion_id        Int?
-  tipo_interaccion  String
+  tipo_interaccion  String   // LLAMADA, LLAMADA_EFECTIVA, WHATSAPP, CORREO, REUNION, REASIGNACION, NOTA
   comentarios_texto String?
   duracion          Int?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @onCreate(now()) @onUpdate(now())
 
-  lead              Lead     @relation(fields: [lead_id], references: [id])
-  user              User     @relation(fields: [user_id], references: [id])
-  gestion           Gestion? @relation(fields: [gestion_id], references: [id])
+  lead    Lead     @relation(fields: [lead_id], references: [id])
+  user    User     @relation(fields: [user_id], references: [id])
+  gestion Gestion? @relation(fields: [gestion_id], references: [id])
 
+  @@index([tenant_id, lead_id])
   @@map("interacciones")
 }
 
 model Stage {
-  id          Int       @id @default(autoincrement())
+  id          Int      @id @default(autoincrement())
   tenant_id   Int
   nombre_fase String
+  tipo        String   @default("PROCESO") // INICIAL, PROCESO, GANADO, PERDIDO
   orden       Int
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime @default(now())
   updatedAt   DateTime @onCreate(now()) @onUpdate(now())
 
-  tenant      Tenant    @relation(fields: [tenant_id], references: [id])
-  gestiones   Gestion[]
+  tenant    Tenant    @relation(fields: [tenant_id], references: [id])
+  gestiones Gestion[]
 
+  @@index([tenant_id, orden])
   @@map("stages")
 }
 
@@ -207,23 +219,26 @@ model Companion {
   numero_documento    String?
   celular             String?
   correo              String?
+  datos_adicionales   Json?
 
-  datos_adicionales   Json?   
+  lead Lead @relation(fields: [lead_id], references: [id])
 
-  lead                Lead    @relation(fields: [lead_id], references: [id])
-
+  @@index([lead_id])
   @@map("companion")
 }
 
 model Comercial {
-  id             Int       @id @default(autoincrement())
+  id             Int     @id @default(autoincrement())
   unidad_negocio String?
   producto       String?
+  precio         Decimal @default(0)
+  activo         Boolean @default(true)
   tenant_id      Int
 
-  tenant         Tenant    @relation(fields: [tenant_id], references: [id])
-  gestiones      Gestion[]
+  tenant    Tenant    @relation(fields: [tenant_id], references: [id])
+  gestiones Gestion[]
 
+  @@index([tenant_id, activo])
   @@map("comercial")
 }
 
@@ -241,8 +256,10 @@ model Contacto {
   celular_2                  String?
   horario_preferido_contacto String?
 
-  lead                       Lead?
+  leads Lead[]
 
+  @@index([celular_1])
+  @@index([correo_1])
   @@map("contacto")
 }
 
@@ -254,7 +271,7 @@ model InformacionAcademica {
   ano_egreso            String?
   carrera_especialidad  String?
 
-  lead                  Lead?
+  leads Lead[]
 
   @@map("informacion_academica")
 }
@@ -266,7 +283,7 @@ model InformacionLaboral {
   profesion        String?
   sector_economico String?
 
-  lead             Lead?
+  leads Lead[]
 
   @@map("informacion_laboral")
 }
@@ -290,8 +307,9 @@ model Marketing {
   utm_source_heredada   String?
   utm_medium_heredada   String?
 
-  lead                  Lead?
+  leads Lead[]
 
+  @@index([utm_campaign])
   @@map("marketing")
 }
 
@@ -300,15 +318,11 @@ model IndicadoresGestion {
   modificado_por               Int?
   lead_id                      Int       @unique
   tenant_id                    Int
-  fecha_creacion               DateTime  @default(now())
   fecha_primer_contacto        DateTime?
   tiempo_primer_contacto_min   Int?
   fecha_ultimo_contacto        DateTime?
-  dias_sin_relacionamiento     Int?
   fecha_transicion_fase        DateTime?
-  tiempo_transicion_fase_dias  Int?
   fecha_promesa_pago           DateTime?
-  tiempo_maduracion_dias       Int?
   contador_total_interacciones Int       @default(0)
   contador_llamadas            Int       @default(0)
   contador_llamadas_efectivas  Int       @default(0)
@@ -316,9 +330,10 @@ model IndicadoresGestion {
   contador_correos             Int       @default(0)
   contador_duplicados          Int       @default(0)
 
-  usuario_modificador          User?     @relation(fields: [modificado_por], references: [id])
-  lead                         Lead      @relation(fields: [lead_id], references: [id])
-  tenant                       Tenant    @relation(fields: [tenant_id], references: [id])
+  usuario_modificador User?  @relation(fields: [modificado_por], references: [id])
+  lead                Lead   @relation(fields: [lead_id], references: [id])
+  tenant              Tenant @relation(fields: [tenant_id], references: [id])
 
+  @@index([tenant_id])
   @@map("indicadores_gestion")
 }

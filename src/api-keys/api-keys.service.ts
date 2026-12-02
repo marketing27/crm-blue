@@ -1,86 +1,122 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
-import * as crypto from 'crypto';
+import { CreateApiKeyDto } from './dto/create-api-key.dto.js';
 
 @Injectable()
 export class ApiKeysService {
-    constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-    private hashKey(key: string): string {
-        return crypto.createHash('sha256').update(key).digest('hex');
+  private hashKey(rawKey: string): string {
+    return createHash('sha256').update(rawKey).digest('hex');
+  }
+
+  async findAllByTenant(tenantId: number) {
+    const orm = this.prisma.client.orm.public as any;
+
+    const keys = await orm.ApiKey.where({
+      tenant_id: tenantId,
+    }).all();
+
+    // Nunca exponer key_hash en respuestas
+    return keys
+      .map(({ key_hash, ...safeKey }: any) => safeKey)
+      .sort((a: any, b: any) => b.id - a.id);
+  }
+
+  async create(tenantId: number, dto: CreateApiKeyDto) {
+    const orm = this.prisma.client.orm.public as any;
+
+    const rawKey = `blue_${randomBytes(24).toString('hex')}`;
+    const prefix = rawKey.slice(0, 8); // Respeta VarChar(8) del esquema
+    const keyHash = this.hashKey(rawKey);
+
+    const created = await orm.ApiKey.create({
+      tenant_id: tenantId,
+      key_hash: keyHash,
+      prefix,
+      status: true,
+      allowed_ips: dto.allowed_ips ?? [],
+    });
+
+    const { key_hash, ...safeCreated } = created;
+
+    return {
+      ...safeCreated,
+      api_key: rawKey, // Se muestra una única vez al crearse
+      aviso: 'Guarda esta API Key ahora; por seguridad no volverá a mostrarse.',
+    };
+  }
+
+  async toggleStatus(tenantId: number, id: number) {
+    const orm = this.prisma.client.orm.public as any;
+
+    const existing = await orm.ApiKey.where({
+      id,
+      tenant_id: tenantId,
+    }).all();
+
+    const current = existing?.[0];
+    if (!current) {
+      throw new NotFoundException('API Key no encontrada en tu organización.');
     }
 
-    async generateKeyForTenant(tenantId: number, allowedIps: string[] = []) {
-        // El prefijo 'crm_live' tiene exactamente 8 caracteres, encajando perfecto en tu VarChar(8)
-        const prefix = 'crm_live'; 
-        const rawSecret = crypto.randomBytes(32).toString('hex');
-        const apiKey = `${prefix}_${rawSecret}`;
+    const newStatus = !current.status;
+    await orm.ApiKey.where({ id }).update({ status: newStatus });
 
-        const hashedKey = this.hashKey(apiKey);
+    return {
+      id,
+      prefix: current.prefix,
+      status: newStatus,
+    };
+  }
 
-        await this.prisma.client.orm.public.ApiKey.create({
-            key_hash: hashedKey,
-            prefix: prefix,
-            tenant_id: tenantId,
-            status: true,
-            allowed_ips: allowedIps, // Se guarda el array de IPs o queda vacío []
-        });
+  async remove(tenantId: number, id: number) {
+    const orm = this.prisma.client.orm.public as any;
 
-        return {
-            mensaje: 'Llave generada exitosamente. Guárdala en un lugar seguro, no se volverá a mostrar.',
-            apiKey: apiKey, 
-        };
+    const existing = await orm.ApiKey.where({
+      id,
+      tenant_id: tenantId,
+    }).all();
+
+    if (!existing?.length) {
+      throw new NotFoundException('API Key no encontrada en tu organización.');
     }
 
-    async validateKey(apiKey: string) {
-        const hashedIncomingKey = this.hashKey(apiKey);
+    await orm.ApiKey.where({ id }).delete();
 
-        // En Prisma 8, las propiedades de filtrado van directo en el objeto
-        return this.prisma.client.orm.public.ApiKey.first({
-            key_hash: hashedIncomingKey,
-        });
+    return {
+      deleted: true,
+      id,
+      mensaje: 'API Key eliminada correctamente.',
+    };
+  }
+
+  async validateApiKey(rawKey: string, clientIp?: string) {
+    const orm = this.prisma.client.orm.public as any;
+    const prefix = rawKey.slice(0, 8);
+    const keyHash = this.hashKey(rawKey);
+
+    const candidates = await orm.ApiKey.where({
+      prefix,
+      status: true,
+    }).all();
+
+    const match = candidates?.find((k: any) => k.key_hash === keyHash);
+    if (!match) {
+      return null;
     }
 
-    async regenerateApiKey(tenantId: number) {
-        // 1. Usamos .all() adaptándonos a la nueva API de Prisma 8
-        const llavesActivas = await (this.prisma.client.orm.public.ApiKey.all as any)({
-            where: { 
-                tenant_id: tenantId, 
-                status: true 
-            }
-        });
-
-        // 2. Inactivarlas iterando sobre ellas (en paralelo)
-        if (llavesActivas && llavesActivas.length > 0) {
-            await Promise.all(
-                llavesActivas.map((llave: any) => 
-                    (this.prisma.client.orm.public.ApiKey.update as any)({
-                        where: { id: llave.id }, 
-                        data: { status: false }
-                    })
-                )
-            );
-        }
-
-        // 3. Crear la nueva llave cruda y su hash
-        const rawApiKey = `crm_live_${crypto.randomBytes(16).toString('hex')}`;
-        const prefix = rawApiKey.substring(0, 13);
-        const hashedApiKey = crypto.createHash('sha256').update(rawApiKey).digest('hex');
-
-        // 4. Guardar la nueva llave
-        await this.prisma.client.orm.public.ApiKey.create({
-            tenant_id: tenantId,
-            key_hash: hashedApiKey,
-            prefix: prefix,
-            status: true,
-            allowed_ips: []
-        });
-
-        // 5. Retornarla al frontend
-        return {
-            message: 'Atención: Copie esta nueva API Key. No se volverá a mostrar.',
-            apiKey: rawApiKey,
-        };
+    // Validar whitelist de IPs si el tenant configuró allowed_ips
+    if (Array.isArray(match.allowed_ips) && match.allowed_ips.length > 0 && clientIp) {
+      const ipPermitida = match.allowed_ips.some((ip: string) =>
+        clientIp.includes(ip.trim()),
+      );
+      if (!ipPermitida) {
+        return null;
+      }
     }
 
+    return match;
+  }
 }

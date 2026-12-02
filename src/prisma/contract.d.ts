@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c4be9f6bbe906fe543f4661e323d96f6b23052e52c4cd7c9dc0ce15379f0f3fc'>;
+  StorageHashBase<'11de6f508ba5a20324c3d79641b0c12a3c8a297fc9e3429f9c0e5fdeee58e6a0'>;
 export type ExecutionHash =
   ExecutionHashBase<'b6d99e0721a55dfe147f6bc3a5edfe77eefd1ae42422c475848bed44600b91a2'>;
 export type ProfileHash =
@@ -281,7 +281,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'tenant';
   };
   export type public_Comercial = {
+    activo: FieldOutputTypes['public']['Comercial']['activo'];
     id: FieldOutputTypes['public']['Comercial']['id'];
+    precio: FieldOutputTypes['public']['Comercial']['precio'];
     producto: FieldOutputTypes['public']['Comercial']['producto'];
     tenant_id: FieldOutputTypes['public']['Comercial']['tenant_id'];
     unidad_negocio: FieldOutputTypes['public']['Comercial']['unidad_negocio'];
@@ -316,8 +318,8 @@ export namespace Models {
     pais: FieldOutputTypes['public']['Contacto']['pais'];
     provincia: FieldOutputTypes['public']['Contacto']['provincia'];
     zona: FieldOutputTypes['public']['Contacto']['zona'];
-    lead: public_Lead | null;
-    readonly [RelationKeys]?: 'lead';
+    leads: public_Lead[];
+    readonly [RelationKeys]?: 'leads';
   };
   export type public_Gestion = {
     comercial_id: FieldOutputTypes['public']['Gestion']['comercial_id'];
@@ -347,8 +349,6 @@ export namespace Models {
     contador_llamadas_efectivas: FieldOutputTypes['public']['IndicadoresGestion']['contador_llamadas_efectivas'];
     contador_total_interacciones: FieldOutputTypes['public']['IndicadoresGestion']['contador_total_interacciones'];
     contador_whatsapp: FieldOutputTypes['public']['IndicadoresGestion']['contador_whatsapp'];
-    dias_sin_relacionamiento: FieldOutputTypes['public']['IndicadoresGestion']['dias_sin_relacionamiento'];
-    fecha_creacion: FieldOutputTypes['public']['IndicadoresGestion']['fecha_creacion'];
     fecha_primer_contacto: FieldOutputTypes['public']['IndicadoresGestion']['fecha_primer_contacto'];
     fecha_promesa_pago: FieldOutputTypes['public']['IndicadoresGestion']['fecha_promesa_pago'];
     fecha_transicion_fase: FieldOutputTypes['public']['IndicadoresGestion']['fecha_transicion_fase'];
@@ -357,9 +357,7 @@ export namespace Models {
     lead_id: FieldOutputTypes['public']['IndicadoresGestion']['lead_id'];
     modificado_por: FieldOutputTypes['public']['IndicadoresGestion']['modificado_por'];
     tenant_id: FieldOutputTypes['public']['IndicadoresGestion']['tenant_id'];
-    tiempo_maduracion_dias: FieldOutputTypes['public']['IndicadoresGestion']['tiempo_maduracion_dias'];
     tiempo_primer_contacto_min: FieldOutputTypes['public']['IndicadoresGestion']['tiempo_primer_contacto_min'];
-    tiempo_transicion_fase_dias: FieldOutputTypes['public']['IndicadoresGestion']['tiempo_transicion_fase_dias'];
     lead: public_Lead;
     tenant: public_Tenant;
     usuario_modificador: public_User | null;
@@ -372,8 +370,8 @@ export namespace Models {
     id: FieldOutputTypes['public']['InformacionAcademica']['id'];
     institucion_educativa: FieldOutputTypes['public']['InformacionAcademica']['institucion_educativa'];
     nivel_estudios: FieldOutputTypes['public']['InformacionAcademica']['nivel_estudios'];
-    lead: public_Lead | null;
-    readonly [RelationKeys]?: 'lead';
+    leads: public_Lead[];
+    readonly [RelationKeys]?: 'leads';
   };
   export type public_InformacionLaboral = {
     cargo: FieldOutputTypes['public']['InformacionLaboral']['cargo'];
@@ -381,8 +379,8 @@ export namespace Models {
     lugar_trabajo: FieldOutputTypes['public']['InformacionLaboral']['lugar_trabajo'];
     profesion: FieldOutputTypes['public']['InformacionLaboral']['profesion'];
     sector_economico: FieldOutputTypes['public']['InformacionLaboral']['sector_economico'];
-    lead: public_Lead | null;
-    readonly [RelationKeys]?: 'lead';
+    leads: public_Lead[];
+    readonly [RelationKeys]?: 'leads';
   };
   export type public_Interaccion = {
     comentarios_texto: FieldOutputTypes['public']['Interaccion']['comentarios_texto'];
@@ -458,8 +456,8 @@ export namespace Models {
     utm_source_heredada: FieldOutputTypes['public']['Marketing']['utm_source_heredada'];
     utm_term: FieldOutputTypes['public']['Marketing']['utm_term'];
     utm_term_heredada: FieldOutputTypes['public']['Marketing']['utm_term_heredada'];
-    lead: public_Lead | null;
-    readonly [RelationKeys]?: 'lead';
+    leads: public_Lead[];
+    readonly [RelationKeys]?: 'leads';
   };
   export type public_Pago = {
     comprobante_url: FieldOutputTypes['public']['Pago']['comprobante_url'];
@@ -475,8 +473,9 @@ export namespace Models {
   export type public_Role = {
     id: FieldOutputTypes['public']['Role']['id'];
     nombre_rol: FieldOutputTypes['public']['Role']['nombre_rol'];
+    permisos: FieldOutputTypes['public']['Role']['permisos'];
     tenant_id: FieldOutputTypes['public']['Role']['tenant_id'];
-    tenant: public_Tenant;
+    tenant: public_Tenant | null;
     usuarios: public_User[];
     readonly [RelationKeys]?: 'tenant' | 'usuarios';
   };
@@ -486,6 +485,7 @@ export namespace Models {
     nombre_fase: FieldOutputTypes['public']['Stage']['nombre_fase'];
     orden: FieldOutputTypes['public']['Stage']['orden'];
     tenant_id: FieldOutputTypes['public']['Stage']['tenant_id'];
+    tipo: FieldOutputTypes['public']['Stage']['tipo'];
     updatedAt: FieldOutputTypes['public']['Stage']['updatedAt'];
     gestiones: public_Gestion[];
     tenant: public_Tenant;
@@ -527,10 +527,12 @@ export namespace Models {
     id: FieldOutputTypes['public']['User']['id'];
     nombres: FieldOutputTypes['public']['User']['nombres'];
     password: FieldOutputTypes['public']['User']['password'];
+    recibe_leads: FieldOutputTypes['public']['User']['recibe_leads'];
     role_id: FieldOutputTypes['public']['User']['role_id'];
     status: FieldOutputTypes['public']['User']['status'];
     supervisor_id: FieldOutputTypes['public']['User']['supervisor_id'];
     tenant_id: FieldOutputTypes['public']['User']['tenant_id'];
+    ultima_asignacion: FieldOutputTypes['public']['User']['ultima_asignacion'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     gestiones: public_Gestion[];
     indicadores_gestion: public_IndicadoresGestion[];
@@ -550,12 +552,15 @@ export namespace Models {
   };
   export type public_Venta = {
     cantidad_personas_final: FieldOutputTypes['public']['Venta']['cantidad_personas_final'];
+    createdAt: FieldOutputTypes['public']['Venta']['createdAt'];
+    descuento: FieldOutputTypes['public']['Venta']['descuento'];
     estado_venta: FieldOutputTypes['public']['Venta']['estado_venta'];
     fecha_fin: FieldOutputTypes['public']['Venta']['fecha_fin'];
     fecha_inicio: FieldOutputTypes['public']['Venta']['fecha_inicio'];
     gestion_id: FieldOutputTypes['public']['Venta']['gestion_id'];
     id: FieldOutputTypes['public']['Venta']['id'];
     monto_final: FieldOutputTypes['public']['Venta']['monto_final'];
+    precio_unitario: FieldOutputTypes['public']['Venta']['precio_unitario'];
     saldo_pendiente: FieldOutputTypes['public']['Venta']['saldo_pendiente'];
     tenant_id: FieldOutputTypes['public']['Venta']['tenant_id'];
     gestion: public_Gestion;
@@ -662,6 +667,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['tenant_id'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'api_keys_tenant_id_status_idx_788669e7';
+                  readonly prefix: 'api_keys_tenant_id_status_idx';
+                  readonly columns: readonly ['tenant_id', 'status'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -680,6 +691,16 @@ type ContractBase = Omit<
             };
             readonly comercial: {
               columns: {
+                readonly activo: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -687,6 +708,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly precio: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
                   };
                   readonly many: false;
                 };
@@ -712,6 +743,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'comercial_tenant_id_activo_idx_d13aa0ea';
+                  readonly prefix: 'comercial_tenant_id_activo_idx';
+                  readonly columns: readonly ['tenant_id', 'activo'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'comercial_tenant_id_idx_41c0d441';
                   readonly prefix: 'comercial_tenant_id_idx';
@@ -907,7 +944,20 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'contacto_celular_1_idx_d24b4b43';
+                  readonly prefix: 'contacto_celular_1_idx';
+                  readonly columns: readonly ['celular_1'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'contacto_correo_1_idx_33f57660';
+                  readonly prefix: 'contacto_correo_1_idx';
+                  readonly columns: readonly ['correo_1'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly gestion: {
@@ -929,6 +979,10 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ABIERTO'>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -1003,6 +1057,18 @@ type ContractBase = Omit<
                   readonly name: 'gestion_tenant_id_idx_41c0d441';
                   readonly prefix: 'gestion_tenant_id_idx';
                   readonly columns: readonly ['tenant_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'gestion_tenant_id_stage_id_idx_2527bff0';
+                  readonly prefix: 'gestion_tenant_id_stage_id_idx';
+                  readonly columns: readonly ['tenant_id', 'stage_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'gestion_tenant_id_user_id_estado_idx_654dec3d';
+                  readonly prefix: 'gestion_tenant_id_user_id_estado_idx';
+                  readonly columns: readonly ['tenant_id', 'user_id', 'estado'];
                   readonly unique: false;
                 },
                 {
@@ -1137,19 +1203,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly dias_sin_relacionamiento: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly fecha_creacion: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
                 readonly fecha_primer_contacto: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1202,19 +1255,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly tiempo_maduracion_dias: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly tiempo_primer_contacto_min: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly tiempo_transicion_fase_dias: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
@@ -1450,6 +1491,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'interacciones_tenant_id_lead_id_idx_8114fc5f';
+                  readonly prefix: 'interacciones_tenant_id_lead_id_idx';
+                  readonly columns: readonly ['tenant_id', 'lead_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'interacciones_user_id_idx_6c952402';
                   readonly prefix: 'interacciones_user_id_idx';
                   readonly columns: readonly ['user_id'];
@@ -1622,13 +1669,38 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [
-                { readonly columns: readonly ['contacto_id'] },
-                { readonly columns: readonly ['academica_id'] },
-                { readonly columns: readonly ['laboral_id'] },
-                { readonly columns: readonly ['marketing_id'] },
-              ];
+              uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'lead_academica_id_idx_4f11a546';
+                  readonly prefix: 'lead_academica_id_idx';
+                  readonly columns: readonly ['academica_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'lead_contacto_id_idx_db8a730f';
+                  readonly prefix: 'lead_contacto_id_idx';
+                  readonly columns: readonly ['contacto_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'lead_laboral_id_idx_e25d55ad';
+                  readonly prefix: 'lead_laboral_id_idx';
+                  readonly columns: readonly ['laboral_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'lead_marketing_id_idx_b74f70f8';
+                  readonly prefix: 'lead_marketing_id_idx';
+                  readonly columns: readonly ['marketing_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'lead_tenant_id_createdAt_idx_3080a6cb';
+                  readonly prefix: 'lead_tenant_id_createdAt_idx';
+                  readonly columns: readonly ['tenant_id', 'createdAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'lead_tenant_id_idx_41c0d441';
                   readonly prefix: 'lead_tenant_id_idx';
@@ -1810,7 +1882,14 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'marketing_utm_campaign_idx_086e1d09';
+                  readonly prefix: 'marketing_utm_campaign_idx';
+                  readonly columns: readonly ['utm_campaign'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly pago: {
@@ -1906,10 +1985,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly permisos: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly tenant_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1975,6 +2060,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PROCESO'>;
+                  };
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1989,6 +2084,12 @@ type ContractBase = Omit<
                   readonly name: 'stages_tenant_id_idx_41c0d441';
                   readonly prefix: 'stages_tenant_id_idx';
                   readonly columns: readonly ['tenant_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'stages_tenant_id_orden_idx_5947a3ec';
+                  readonly prefix: 'stages_tenant_id_orden_idx';
+                  readonly columns: readonly ['tenant_id', 'orden'];
                   readonly unique: false;
                 },
               ];
@@ -2119,6 +2220,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly recibe_leads: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly role_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2147,6 +2258,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly ultima_asignacion: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -2173,6 +2290,12 @@ type ContractBase = Omit<
                   readonly name: 'user_tenant_id_idx_41c0d441';
                   readonly prefix: 'user_tenant_id_idx';
                   readonly columns: readonly ['tenant_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'user_tenant_id_status_recibe_leads_idx_2c63aa8e';
+                  readonly prefix: 'user_tenant_id_status_recibe_leads_idx';
+                  readonly columns: readonly ['tenant_id', 'status', 'recibe_leads'];
                   readonly unique: false;
                 },
               ];
@@ -2221,12 +2344,37 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly descuento: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
+                  };
                   readonly many: false;
                 };
                 readonly estado_venta: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDIENTE'>;
+                  };
                   readonly many: false;
                 };
                 readonly fecha_fin: {
@@ -2263,6 +2411,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly precio_unitario: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly saldo_pendiente: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -2283,6 +2441,12 @@ type ContractBase = Omit<
                   readonly name: 'ventas_gestion_id_idx_53394773';
                   readonly prefix: 'ventas_gestion_id_idx';
                   readonly columns: readonly ['gestion_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ventas_tenant_id_createdAt_idx_3080a6cb';
+                  readonly prefix: 'ventas_tenant_id_createdAt_idx';
+                  readonly columns: readonly ['tenant_id', 'createdAt'];
                   readonly unique: false;
                 },
                 {
@@ -2431,9 +2595,17 @@ type ContractBase = Omit<
           };
           readonly Comercial: {
             readonly fields: {
+              readonly activo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly precio: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
               };
               readonly producto: {
                 readonly nullable: true;
@@ -2477,7 +2649,9 @@ type ContractBase = Omit<
               readonly table: 'comercial';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly activo: { readonly column: 'activo' };
                 readonly id: { readonly column: 'id' };
+                readonly precio: { readonly column: 'precio' };
                 readonly producto: { readonly column: 'producto' };
                 readonly tenant_id: { readonly column: 'tenant_id' };
                 readonly unidad_negocio: { readonly column: 'unidad_negocio' };
@@ -2607,10 +2781,9 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly lead: {
+              readonly leads: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['contacto_id'];
@@ -2808,17 +2981,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly dias_sin_relacionamiento: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly fecha_creacion: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
               readonly fecha_primer_contacto: {
                 readonly nullable: true;
                 readonly type: {
@@ -2863,15 +3025,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly tiempo_maduracion_dias: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
               readonly tiempo_primer_contacto_min: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly tiempo_transicion_fase_dias: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -2922,8 +3076,6 @@ type ContractBase = Omit<
                   readonly column: 'contador_total_interacciones';
                 };
                 readonly contador_whatsapp: { readonly column: 'contador_whatsapp' };
-                readonly dias_sin_relacionamiento: { readonly column: 'dias_sin_relacionamiento' };
-                readonly fecha_creacion: { readonly column: 'fecha_creacion' };
                 readonly fecha_primer_contacto: { readonly column: 'fecha_primer_contacto' };
                 readonly fecha_promesa_pago: { readonly column: 'fecha_promesa_pago' };
                 readonly fecha_transicion_fase: { readonly column: 'fecha_transicion_fase' };
@@ -2932,12 +3084,8 @@ type ContractBase = Omit<
                 readonly lead_id: { readonly column: 'lead_id' };
                 readonly modificado_por: { readonly column: 'modificado_por' };
                 readonly tenant_id: { readonly column: 'tenant_id' };
-                readonly tiempo_maduracion_dias: { readonly column: 'tiempo_maduracion_dias' };
                 readonly tiempo_primer_contacto_min: {
                   readonly column: 'tiempo_primer_contacto_min';
-                };
-                readonly tiempo_transicion_fase_dias: {
-                  readonly column: 'tiempo_transicion_fase_dias';
                 };
               };
             };
@@ -2970,10 +3118,9 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly lead: {
+              readonly leads: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['academica_id'];
@@ -3017,10 +3164,9 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly lead: {
+              readonly leads: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['laboral_id'];
@@ -3427,10 +3573,9 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly lead: {
+              readonly leads: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['marketing_id'];
@@ -3533,8 +3678,12 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly permisos: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
               readonly tenant_id: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
@@ -3545,7 +3694,7 @@ type ContractBase = Omit<
                   readonly model: 'Tenant';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['tenant_id'];
                   readonly targetFields: readonly ['id'];
@@ -3566,6 +3715,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly nombre_rol: { readonly column: 'nombre_rol' };
+                readonly permisos: { readonly column: 'permisos' };
                 readonly tenant_id: { readonly column: 'tenant_id' };
               };
             };
@@ -3594,6 +3744,10 @@ type ContractBase = Omit<
               readonly tenant_id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -3637,6 +3791,7 @@ type ContractBase = Omit<
                 readonly nombre_fase: { readonly column: 'nombre_fase' };
                 readonly orden: { readonly column: 'orden' };
                 readonly tenant_id: { readonly column: 'tenant_id' };
+                readonly tipo: { readonly column: 'tipo' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -3818,6 +3973,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly recibe_leads: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly role_id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3833,6 +3992,13 @@ type ContractBase = Omit<
               readonly tenant_id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ultima_asignacion: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -3925,10 +4091,12 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly nombres: { readonly column: 'nombres' };
                 readonly password: { readonly column: 'password' };
+                readonly recibe_leads: { readonly column: 'recibe_leads' };
                 readonly role_id: { readonly column: 'role_id' };
                 readonly status: { readonly column: 'status' };
                 readonly supervisor_id: { readonly column: 'supervisor_id' };
                 readonly tenant_id: { readonly column: 'tenant_id' };
+                readonly ultima_asignacion: { readonly column: 'ultima_asignacion' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -3938,6 +4106,17 @@ type ContractBase = Omit<
               readonly cantidad_personas_final: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly descuento: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
               };
               readonly estado_venta: {
                 readonly nullable: false;
@@ -3966,6 +4145,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly monto_final: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly precio_unitario: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
               };
@@ -4017,12 +4200,15 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly cantidad_personas_final: { readonly column: 'cantidad_personas_final' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly descuento: { readonly column: 'descuento' };
                 readonly estado_venta: { readonly column: 'estado_venta' };
                 readonly fecha_fin: { readonly column: 'fecha_fin' };
                 readonly fecha_inicio: { readonly column: 'fecha_inicio' };
                 readonly gestion_id: { readonly column: 'gestion_id' };
                 readonly id: { readonly column: 'id' };
                 readonly monto_final: { readonly column: 'monto_final' };
+                readonly precio_unitario: { readonly column: 'precio_unitario' };
                 readonly saldo_pendiente: { readonly column: 'saldo_pendiente' };
                 readonly tenant_id: { readonly column: 'tenant_id' };
               };

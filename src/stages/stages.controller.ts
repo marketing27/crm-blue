@@ -10,16 +10,15 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-// import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { CreateStageDto } from './dto/create-stage.dto.js';
 import { UpdateStageDto } from './dto/update-stage.dto.js';
 import { StagesService } from './stages.service.js';
-import { AuthGuard } from '@nestjs/passport';
-
-// JwtAuthGuard
 
 @Controller('stages')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class StagesController {
   constructor(private readonly stagesService: StagesService) {}
 
@@ -33,11 +32,13 @@ export class StagesController {
   }
 
   @Post()
+  @Roles('superadmin', 'admin_agency', 'admin')
   create(@Request() req: any, @Body() dto: CreateStageDto) {
     return this.stagesService.create(this.getTenantId(req), dto);
   }
 
   @Patch(':id')
+  @Roles('superadmin', 'admin_agency', 'admin')
   update(
     @Request() req: any,
     @Param('id', ParseIntPipe) id: number,
@@ -47,6 +48,7 @@ export class StagesController {
   }
 
   @Delete(':id')
+  @Roles('superadmin', 'admin_agency', 'admin')
   remove(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
     return this.stagesService.remove(this.getTenantId(req), id);
   }

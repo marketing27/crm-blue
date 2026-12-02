@@ -1,31 +1,49 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service.js';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class AuthService {
-  constructor(private prisma: PrismaService, private jwtService: JwtService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async login(correo: string, pass: string) {
-    // Buscamos al usuario (usamos findFirst con as any por la versión RC)
-    const user = await (this.prisma.client.orm.public.User.first as any)({
-      correo: correo,
-      status: true
-    });
-    
-    if (!user) throw new UnauthorizedException('Credenciales inválidas');
+    const orm = this.prisma.client.orm.public as any;
 
-    // Comparamos el hash de la BD con el password ingresado
+    const users = await orm.User.where({
+      correo: correo.trim().toLowerCase(),
+      status: true,
+    }).all();
+
+    const user = users?.[0];
+    if (!user) {
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
+
     const isMatch = await bcrypt.compare(pass, user.password);
-    if (!isMatch) throw new UnauthorizedException('Credenciales inválidas');
+    if (!isMatch) {
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
 
-    // Armamos el payload del token JWT
-    const payload = { 
-      sub: user.id, 
-      email: user.correo, 
-      tenantId: user.tenant_id, 
-      roleId: user.role_id 
+    // Consultamos el rol y el tenant del usuario
+    const [roles, tenants] = await Promise.all([
+      orm.Role.where({ id: user.role_id }).all(),
+      orm.Tenant.where({ id: user.tenant_id }).all(),
+    ]);
+
+    const role = roles?.[0] || null;
+    const tenant = tenants?.[0] || null;
+
+    const payload = {
+      sub: user.id,
+      email: user.correo,
+      tenantId: user.tenant_id,
+      roleId: user.role_id,
+      rol: role?.nombre_rol || null,
+      permisos: role?.permisos || {},
     };
 
     return {
@@ -33,8 +51,38 @@ export class AuthService {
       user: {
         id: user.id,
         nombres: user.nombres,
-        rol: user.role_id
-      }
+        apellidos: user.apellidos,
+        correo: user.correo,
+        tenantId: user.tenant_id,
+        roleId: user.role_id,
+        rol: role?.nombre_rol || null,
+        permisos: role?.permisos || {},
+        tenant: tenant ? { id: tenant.id, nombre: tenant.nombre } : null,
+      },
+    };
+  }
+
+  async getProfile(userId: number) {
+    const orm = this.prisma.client.orm.public as any;
+
+    const users = await orm.User.where({ id: userId }).all();
+    const user = users?.[0];
+
+    if (!user || !user.status) {
+      throw new UnauthorizedException('Usuario inactivo o no encontrado.');
+    }
+
+    const [roles, tenants] = await Promise.all([
+      orm.Role.where({ id: user.role_id }).all(),
+      orm.Tenant.where({ id: user.tenant_id }).all(),
+    ]);
+
+    const { password, ...safeUser } = user;
+
+    return {
+      ...safeUser,
+      rol: roles?.[0] || null,
+      tenant: tenants?.[0] || null,
     };
   }
 }

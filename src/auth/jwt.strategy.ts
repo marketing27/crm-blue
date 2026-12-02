@@ -14,11 +14,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   // Si el token es válido, desencripta estos datos y los inyecta en "req.user"
   async validate(payload: any) {
-    return { 
-      userId: payload.sub, 
-      email: payload.email, 
-      tenantId: payload.tenantId, 
-      roleId: payload.roleId 
+    return {
+      id: payload.sub,
+      sub: payload.sub,
+      email: payload.email,
+      tenantId: payload.tenantId,
+      roleId: payload.roleId,
+      rol: payload.rol,
+      permisos: payload.permisos || {},
     };
   }
 }
