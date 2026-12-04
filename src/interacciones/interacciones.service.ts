@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateInteraccionDto } from './dto/create-interaccion.dto.js';
+import { nowInstant, toEpochMs, toInstant } from '../common/utils/temporal.util.js';
 
 @Injectable()
 export class InteraccionesService {
@@ -42,7 +43,7 @@ export class InteraccionesService {
 
   async create(tenantId: number, userId: number, dto: CreateInteraccionDto) {
     const orm = this.prisma.client.orm.public as any;
-    const ahora = new Date();
+    const ahora = nowInstant();
 
     // 1. Verificar que el Lead pertenezca al tenant
     const leads = await orm.Lead.where({
@@ -145,7 +146,7 @@ export class InteraccionesService {
 
       if (!indicador.fecha_primer_contacto) {
         indUpdates.fecha_primer_contacto = ahora;
-        const diffMs = ahora.getTime() - new Date(lead.createdAt).getTime();
+        const diffMs = Date.now() - toEpochMs(lead.createdAt);
         indUpdates.tiempo_primer_contacto_min = Math.max(
           0,
           Math.round(diffMs / 60000),
@@ -158,7 +159,7 @@ export class InteraccionesService {
     }
 
     if (dto.fecha_promesa_pago) {
-      indUpdates.fecha_promesa_pago = new Date(dto.fecha_promesa_pago);
+      indUpdates.fecha_promesa_pago = toInstant(dto.fecha_promesa_pago);
     }
 
     if (dto.tipo_interaccion === 'LLAMADA') {

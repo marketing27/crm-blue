@@ -9,6 +9,7 @@ import {
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { SetupDto } from './dto/setup.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -25,4 +26,10 @@ export class AuthController {
     const userId = req.user.sub ?? req.user.id;
     return this.authService.getProfile(userId);
   }
+
+  @Post('setup')
+  setup(@Body() body: SetupDto) {
+    return this.authService.setupInitialSuperadmin(body);
+  }
+
 }

@@ -26,7 +26,7 @@ export class LeadsController {
   @Post()
   @UseGuards(ApiKeyGuard)
   create(@Req() request: any, @Body() createLeadDto: CreateLeadDto) {
-    return this.leadsService.createLead(request.tenantId, createLeadDto);
+    return this.leadsService.registerFromWebhook(request.tenantId, createLeadDto);
   }
 
   @Get()

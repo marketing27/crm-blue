@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -85,4 +85,68 @@ export class AuthService {
       tenant: tenants?.[0] || null,
     };
   }
+
+  async setupInitialSuperadmin(data: {
+    nombre_empresa: string;
+    nombres: string;
+    apellidos: string;
+    correo: string;
+    password: string;
+  }) {
+    const orm = this.prisma.client.orm.public as any;
+
+    // Bloqueo de seguridad: solo funciona si la tabla user está completamente vacía
+    const existingUsers = await orm.User.where({}).all();
+    if (existingUsers?.length > 0) {
+      throw new ForbiddenException(
+        'El sistema ya cuenta con usuarios registrados. Este endpoint está deshabilitado.',
+      );
+    }
+
+    const tenant = await orm.Tenant.create({
+      nombre: data.nombre_empresa.trim(),
+      limite_leads_mensual: 50000,
+      permitir_excedentes: true,
+    });
+
+    const superadminRole = await orm.Role.create({
+      nombre_rol: 'superadmin',
+      permisos: { all: true },
+      tenant_id: null,
+    });
+
+    // Creamos también los roles estándar para ese primer tenant
+    await orm.Role.create({
+      nombre_rol: 'admin',
+      permisos: { rotar_leads: true, ver_equipo: true, gestionar_catalogos: true },
+      tenant_id: tenant.id,
+    });
+
+    await orm.Role.create({
+      nombre_rol: 'asesor',
+      permisos: { rotar_leads: false, ver_equipo: false },
+      tenant_id: tenant.id,
+    });
+
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    const user = await orm.User.create({
+      nombres: data.nombres.trim(),
+      apellidos: data.apellidos.trim(),
+      correo: data.correo.trim().toLowerCase(),
+      password: hashedPassword,
+      role_id: superadminRole.id,
+      status: true,
+      recibe_leads: true,
+      tenant_id: tenant.id,
+    });
+
+    return {
+      mensaje: 'Superadmin inicial creado correctamente. Ya puedes iniciar sesión en /auth/login.',
+      tenant_id: tenant.id,
+      user_id: user.id,
+      correo: user.correo,
+    };
+  }
+
 }

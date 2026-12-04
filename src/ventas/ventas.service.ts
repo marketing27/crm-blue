@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePagoDto } from './dto/create-pago.dto.js';
 import { CreateVentaDto } from './dto/create-venta.dto.js';
 import { UpdateVentaDto } from './dto/update-venta.dto.js';
+import { nowInstant, toInstant } from '../common/utils/temporal.util.js';
 
 @Injectable()
 export class VentasService {
@@ -352,8 +353,8 @@ export class VentasService {
       saldo_pendiente: montoFinal,
       cantidad_personas_final: cantidad,
       estado_venta: estadoInicial,
-      fecha_inicio: dto.fecha_inicio ? new Date(dto.fecha_inicio) : null,
-      fecha_fin: dto.fecha_fin ? new Date(dto.fecha_fin) : null,
+      fecha_inicio: toInstant(dto.fecha_inicio),
+      fecha_fin: toInstant(dto.fecha_fin),
     });
 
     // 4. Sincronizar Gestión a GANADO y actualizar etapa si existe una de tipo GANADO
@@ -371,7 +372,7 @@ export class VentasService {
       }).all();
       if (indList?.[0]) {
         await orm.IndicadoresGestion.where({ id: indList[0].id }).update({
-          fecha_transicion_fase: new Date(),
+          fecha_transicion_fase: nowInstant(),
           modificado_por: currentUserId,
         });
       }
@@ -426,10 +427,10 @@ export class VentasService {
     };
 
     if (dto.fecha_inicio !== undefined) {
-      updates.fecha_inicio = dto.fecha_inicio ? new Date(dto.fecha_inicio) : null;
+      updates.fecha_inicio = toInstant(dto.fecha_inicio);
     }
     if (dto.fecha_fin !== undefined) {
-      updates.fecha_fin = dto.fecha_fin ? new Date(dto.fecha_fin) : null;
+      updates.fecha_fin = toInstant(dto.fecha_fin);
     }
 
     await orm.Venta.where({ id }).update(updates);
@@ -480,7 +481,7 @@ export class VentasService {
       monto_pagado: montoPagado,
       concepto: dto.concepto.trim(),
       metodo_pago: dto.metodo_pago.trim().toUpperCase(),
-      fecha_pago: dto.fecha_pago ? new Date(dto.fecha_pago) : new Date(),
+      fecha_pago: dto.fecha_pago ? toInstant(dto.fecha_pago) : nowInstant(),
       comprobante_url: dto.comprobante_url?.trim() || null,
     });
 

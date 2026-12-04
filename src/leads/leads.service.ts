@@ -11,6 +11,7 @@ import { UsersService } from '../users/users.service.js';
 import { CreateCompanionDto, UpdateCompanionDto } from './dto/companion.dto.js';
 import { CreateLeadDto } from './dto/create-lead.dto.js';
 import { UpdateLeadDto } from './dto/update-lead.dto.js';
+import { nowInstant, toInstant, toEpochMs } from '../common/utils/temporal.util.js';
 
 @Injectable()
 export class LeadsService {
@@ -20,6 +21,15 @@ export class LeadsService {
     private readonly comercialService: ComercialService,
     private readonly usersService: UsersService,
   ) {}
+
+  async registerFromWebhook(tenantId: number, data: CreateLeadDto) {
+    await this.createLead(tenantId, data);
+
+    return {
+      success: true,
+      message: 'Registro exitoso',
+    };
+  }
 
   async createLead(tenantId: number, data: CreateLeadDto) {
     const orm = this.prisma.client.orm.public as any;
@@ -38,7 +48,7 @@ export class LeadsService {
 
       const leadsTenant = await orm.Lead.where({ tenant_id: tenantId }).all();
       const leadsEsteMes = leadsTenant.filter(
-        (l: any) => new Date(l.createdAt) >= inicioMes,
+        (l: any) => toEpochMs(l.createdAt) >= inicioMes.getTime(),
       );
 
       if (leadsEsteMes.length >= tenant.limite_leads_mensual) {
@@ -173,7 +183,7 @@ export class LeadsService {
       numero_documento: data.numero_documento?.trim() || null,
       genero: data.genero?.trim() || null,
       fecha_nacimiento: data.fecha_nacimiento
-        ? new Date(data.fecha_nacimiento)
+        ? toInstant(data.fecha_nacimiento)
         : null,
       edad: data.edad ?? null,
       estado_civil: data.estado_civil?.trim() || null,

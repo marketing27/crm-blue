@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateGestionDto } from './dto/create-gestion.dto.js';
 import { ReassignGestionesDto } from './dto/reassign-gestiones.dto.js';
 import { UpdateGestionDto } from './dto/update-gestion.dto.js';
+import { nowInstant } from '../common/utils/temporal.util.js';
 
 @Injectable()
 export class GestionesService {
@@ -228,7 +229,7 @@ export class GestionesService {
     }
 
     const updates: Record<string, any> = {};
-    const ahora = new Date();
+    const ahora = nowInstant();
 
     // 1. Cambio de etapa (Stage)
     if (dto.stage_id !== undefined && dto.stage_id !== actual.stage_id) {

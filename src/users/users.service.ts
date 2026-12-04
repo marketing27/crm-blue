@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { nowInstant, toInstant, toEpochMs } from '../common/utils/temporal.util.js';
 
 @Injectable()
 export class UsersService {
@@ -87,7 +88,7 @@ export class UsersService {
     })[0];
 
     await orm.User.where({ id: seleccionado.id }).update({
-      ultima_asignacion: new Date(),
+      ultima_asignacion: nowInstant(),
     });
 
     return seleccionado;
